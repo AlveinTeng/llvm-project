@@ -240,13 +240,10 @@ func.func @transfer_read_2d_broadcast(%A : memref<?x?xf32>, %base0: index, %base
 }
 // CHECK-LABEL: func @transfer_read_2d_broadcast
 //  CHECK-SAME: %[[BASE_0:[a-zA-Z0-9]*]]: index, %[[BASE_1:[a-zA-Z0-9]*]]: index) -> vector<17xf32>
-//   CHECK-DAG: %[[c0:.*]] = arith.constant 0 : index
-//   CHECK-DAG: %[[c1:.*]] = arith.constant 1 : index
-//   CHECK-DAG: %[[DIM0:.*]] = memref.dim %{{.*}}, %[[c0]] : memref<?x?xf32>
-//   CHECK-DAG: %[[DIM1:.*]] = memref.dim %{{.*}}, %[[c1]] : memref<?x?xf32>
-//   CHECK-DAG: %[[IN0:.*]] = arith.cmpi slt, %[[BASE_0]], %[[DIM0]] : index
-//   CHECK-DAG: %[[IN1:.*]] = arith.cmpi slt, %[[BASE_1]], %[[DIM1]] : index
-//       CHECK: %[[IN:.*]] = arith.andi %[[IN0]], %[[IN1]] : i1
+//   CHECK-NOT: memref.dim
+//   CHECK-NOT: arith.cmpi
+//       CHECK: llvm.load %{{.*}} : !llvm.ptr -> vector<1xf32>
+//       CHECK: llvm.shufflevector %{{.*}} [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] : vector<17xf32>
 
 func.func @transfer_read_2d_to_1d_scalable(%A : memref<?x?xf32>, %base0: index, %base1: index) -> vector<[17]xf32> {
   %f7 = arith.constant 7.0: f32
